@@ -38,6 +38,8 @@ import java.util.function.Consumer;
 /** Playback feasibility prototype. No service API or native integration is assumed. */
 @androidx.annotation.OptIn(markerClass = androidx.media3.common.util.UnstableApi.class)
 public final class MainActivity extends Activity {
+    private static final int FIRST_CATALOGUE_POLL_MS = 500;
+    private static final int CATALOGUE_PREVIEW = -1;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private WebView web;
     private WebView trailerPlayer;
@@ -293,16 +295,47 @@ public final class MainActivity extends Activity {
             return;
         }
         if (currentMovie != null) return;
-        catalogueUrl = url; lastCatalogueFingerprint = ""; stableCatalogueReads = 0; pollCatalogue(++pageEpoch, 0);
+        catalogueUrl = url; lastCatalogueFingerprint = ""; stableCatalogueReads = 0;
+        boolean coldListing = ("Movies".equals(catalogueLabel) || "TV".equals(catalogueLabel))
+            && url.equals(requestedCatalogueUrl) && !preserveCatalogueViews && !tv.hasRenderedCatalogue(catalogueLabel);
+        int epoch = ++pageEpoch;
+        pollCatalogue(epoch, 0);
+        if (coldListing) checkGridBeforeFirstPoll(epoch, android.os.SystemClock.uptimeMillis() + FIRST_CATALOGUE_POLL_MS);
+    }
+
+    private void checkGridBeforeFirstPoll(int epoch, long deadline) {
+        if (epoch != pageEpoch || isDestroyed() || android.os.SystemClock.uptimeMillis() >= deadline) return;
+        String ready = """
+            (() => {
+                if (document.readyState !== 'complete') return false;
+                const spinner = document.getElementById('spinner');
+                return !(spinner && spinner.getClientRects().length) &&
+                    !!document.querySelector('#content .item-container a[href]');
+            })()
+            """;
+        web.evaluateJavascript(ready, result -> {
+            if (epoch != pageEpoch || isDestroyed() || android.os.SystemClock.uptimeMillis() >= deadline) return;
+            if ("true".equals(result)) pollCatalogue(epoch, CATALOGUE_PREVIEW);
+            else handler.postDelayed(() -> checkGridBeforeFirstPoll(epoch, deadline), 80);
+        });
     }
     private void pollCatalogue(int epoch, int attempt) {
+        // An extra look at a completed document can display a populated grid immediately.
+        // Attempt zero still runs at the usual time for slow and changing pages.
+        boolean preview = attempt == CATALOGUE_PREVIEW;
         handler.postDelayed(() -> {
             if (isDestroyed() || epoch != pageEpoch || currentMovie != null || accountVisible) return;
             web.evaluateJavascript(catalogueScript, encoded -> {
-                if (epoch != pageEpoch) return;
+                if (epoch != pageEpoch || isDestroyed()) return;
+                if (preview && (!documentReady || !requestedCatalogueUrl.equals(web.getUrl())
+                        || tv.hasRenderedCatalogue(catalogueLabel))) return;
                 boolean settled = false;
                 try {
                     JSONObject data = new JSONObject((String)new org.json.JSONTokener(encoded).nextValue());
+                    if (preview && (!data.optBoolean("ready") || data.optBoolean("login") ||
+                            data.optBoolean("home") || data.getJSONArray("cards").length() == 0)) {
+                        return;
+                    }
                     if (data.optBoolean("login")) { suspendGridPaging(); catalogueCache.clear(); setNativeVisible(false); web.requestFocus(); return; }
                     setNativeVisible(true);
                     boolean searchMatches = !catalogueLabel.startsWith("Search: ") || catalogueLabel.substring("Search: ".length()).equalsIgnoreCase(data.optString("query"));
@@ -322,9 +355,11 @@ public final class MainActivity extends Activity {
                         return;
                     }
                     if ((data.getJSONArray("cards").length() > 0 && data.optBoolean("ready", true)) || data.optBoolean("empty") || attempt >= 13) {
-                        String fingerprint = data.toString();
-                        stableCatalogueReads = fingerprint.equals(lastCatalogueFingerprint) ? stableCatalogueReads + 1 : 0;
-                        lastCatalogueFingerprint = fingerprint; settled = stableCatalogueReads >= 2;
+                        if (!preview) {
+                            String fingerprint = data.toString();
+                            stableCatalogueReads = fingerprint.equals(lastCatalogueFingerprint) ? stableCatalogueReads + 1 : 0;
+                            lastCatalogueFingerprint = fingerprint; settled = stableCatalogueReads >= 2;
+                        }
                         String actual = web.getUrl();
                         if (actual != null && isSite(Uri.parse(actual)) && !isMovie(Uri.parse(actual))) catalogueUrl = actual;
                         if (!preserveCatalogueViews) tv.setPageKey(catalogueStateKey(catalogueUrl));
@@ -334,10 +369,10 @@ public final class MainActivity extends Activity {
                         setGridDocumentReady(data);
                         if (filtering) { applyingGridFilter = null; applyQueuedGridFilter(); return; }
                     }
-                } catch (Exception error) { tv.status("Could not read this page. Choose a section from the menu to retry."); }
-                if (!settled && attempt < 13) pollCatalogue(epoch, attempt + 1);
+                } catch (Exception error) { if (!preview) tv.status("Could not read this page. Choose a section from the menu to retry."); }
+                if (!preview && !settled && attempt < 13) pollCatalogue(epoch, attempt + 1);
             });
-        }, attempt == 0 ? 500 : 750);
+        }, preview ? 0 : attempt == 0 ? FIRST_CATALOGUE_POLL_MS : 750);
     }
     private void pollDetails(int epoch, int attempt) {
         handler.postDelayed(() -> {
