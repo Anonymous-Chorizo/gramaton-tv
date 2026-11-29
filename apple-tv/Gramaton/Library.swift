@@ -47,7 +47,10 @@ struct Movie: Identifiable, Hashable, Codable {
 }
 struct Episode: Identifiable {
   let id: URL
-  let label: String
+  let season: Int
+  let number: String
+  let title: String
+  var thumbnail: URL?
 }
 private struct PlayerLink: Decodable { let v: String }
 struct Details {
@@ -265,7 +268,7 @@ private final class SiteRedirects: NSObject, URLSessionTaskDelegate {
       for season in html.nodes(
         "//*[@id='tv-episodes-list-container']//ol[starts-with(@id,'season')]")
       {
-        let number = html.value(season, "id").dropFirst(6)
+        guard let number = Int(html.value(season, "id").dropFirst(6)) else { continue }
         for item in html.nodes(".//li[@data-episode]", in: season) {
           let episode = html.value(item, "data-episode")
           var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
@@ -273,8 +276,12 @@ private final class SiteRedirects: NSObject, URLSessionTaskDelegate {
             .init(name: "season", value: String(number)), .init(name: "episode", value: episode),
           ]
           if let target = components?.url {
-            details.episodes.append(
-              Episode(id: target, label: "S\(number) E\(episode)  ·  \(html.value(item))"))
+            let thumbnail = html.nodes(".//img[@src]", in: item).first.flatMap {
+              URL(string: html.value($0, "src"), relativeTo: url)?.absoluteURL
+            }
+            details.episodes.append(Episode(
+              id: target, season: number, number: episode, title: html.value(item),
+              thumbnail: thumbnail))
           }
         }
       }

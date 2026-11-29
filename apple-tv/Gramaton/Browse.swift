@@ -62,7 +62,7 @@ struct Catalogue: View {
           }.scrollClipDisabled().focusSection()
         }
         if !isHome {
-          HStack {
+          HStack(spacing: TVSpacing.betweenButtons) {
             if !isSearch {
               Text(title).font(.title2.bold())
               Spacer()

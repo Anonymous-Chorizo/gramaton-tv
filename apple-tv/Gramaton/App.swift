@@ -1,6 +1,10 @@
 import AVKit
 import SwiftUI
 
+enum TVSpacing {
+  static let betweenButtons: CGFloat = 16
+}
+
 @main struct GramatonApp: App {
   @StateObject private var library = Library()
   var body: some Scene {
@@ -73,6 +77,11 @@ struct Artwork: View {
       }.clipped().accessibilityHidden(true)
   }
 }
+private enum EpisodePickerFocus: Hashable {
+  case season
+  case episode(URL)
+}
+
 struct DetailView: View {
   @EnvironmentObject var library: Library
   let movie: Movie
@@ -91,110 +100,125 @@ struct DetailView: View {
     return parts?.url ?? page
   }
   var resumeKey: String { "resume." + playbackPage.absoluteString }
+  @FocusState private var pickerFocus: EpisodePickerFocus?
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @FocusState private var primaryFocus: Bool
   @State private var favorite: Bool?
   @State private var updatingFavorite = false
   @State private var actionError = ""
   @State private var showTrailer = false
-  @State private var chooseEpisodes = false
   @Environment(\.openURL) private var openURL
   var body: some View {
     GeometryReader { proxy in
       ScrollView {
-        VStack(alignment: .leading, spacing: 19) {
-          Text(movie.title).font(.largeTitle.bold()).lineLimit(2)
-          if !error.isEmpty {
-            Text(error)
-            Button("Retry") { attempt += 1 }
-              .modifier(DetailActionGlass())
-          } else if let details {
-            let metadata = [
-              details.rating.isEmpty ? "" : "★ " + details.rating,
-              details.year.isEmpty ? movie.year : details.year, details.runtime,
-              details.genre.isEmpty ? movie.genre : details.genre,
-            ].filter { !$0.isEmpty }.joined(separator: " · ")
-            if !metadata.isEmpty { Text(metadata).font(.caption).foregroundStyle(.secondary) }
-            if !details.cast.isEmpty {
-              Text("Starring " + details.cast).font(.caption).foregroundStyle(.secondary).lineLimit(
-                2)
-            }
-            if !details.plot.isEmpty { Text(details.plot).font(.body).lineLimit(5) }
-            if let season = details.season, let episode = details.number {
-              Text("Season \(season) · Episode \(episode)").font(.headline)
-            }
-            HStack(spacing: 8) {
-              if !details.sources.isEmpty {
-                Button {
-                  play()
-                } label: {
-                  let time = UserDefaults.standard.double(forKey: resumeKey)
-                  Text(
-                    time > 0
-                      ? "Resume at "
-                        + Duration.seconds(Int(time)).formatted(.time(pattern: .hourMinuteSecond))
-                      : "Play")
-                }
-                .modifier(DetailActionGlass(prominent: true))
-                .focused($primaryFocus)
+        VStack(alignment: .leading, spacing: 36) {
+          VStack(alignment: .leading, spacing: 19) {
+            Text(movie.title).font(.largeTitle.bold()).lineLimit(2)
+            if !error.isEmpty {
+              Text(error)
+              Button("Retry") { attempt += 1 }
+                .modifier(DetailActionGlass())
+            } else if let details {
+              let metadata = [
+                details.rating.isEmpty ? "" : "★ " + details.rating,
+                details.year.isEmpty ? movie.year : details.year, details.runtime,
+                details.genre.isEmpty ? movie.genre : details.genre,
+              ].filter { !$0.isEmpty }.joined(separator: " · ")
+              if !metadata.isEmpty { Text(metadata).font(.caption).foregroundStyle(.secondary) }
+              if !details.cast.isEmpty {
+                Text("Starring " + details.cast).font(.caption).foregroundStyle(.secondary).lineLimit(
+                  2)
               }
-              if let trailer = details.trailer {
-                Button("Trailer") {
-                  var parts = URLComponents(url: trailer, resolvingAgainstBaseURL: false)
-                  parts?.scheme = "youtube"
-                  if let app = parts?.url {
-                    openURL(app) { opened in if !opened { showTrailer = true } }
+              if !details.plot.isEmpty { Text(details.plot).font(.body).lineLimit(5) }
+              if let season = details.season, let episode = details.number {
+                Text("Season \(season) · Episode \(episode)").font(.headline)
+              }
+              HStack(spacing: TVSpacing.betweenButtons) {
+                if !details.sources.isEmpty {
+                  Button {
+                    play()
+                  } label: {
+                    let time = UserDefaults.standard.double(forKey: resumeKey)
+                    Text(
+                      time > 0
+                        ? "Resume at "
+                          + Duration.seconds(Int(time)).formatted(.time(pattern: .hourMinuteSecond))
+                        : "Play")
+                  }
+                  .modifier(DetailActionGlass(prominent: true))
+                  .focused($primaryFocus)
+                }
+                if let trailer = details.trailer {
+                  Button("Trailer") {
+                    var parts = URLComponents(url: trailer, resolvingAgainstBaseURL: false)
+                    parts?.scheme = "youtube"
+                    if let app = parts?.url {
+                      openURL(app) { opened in if !opened { showTrailer = true } }
+                    }
                   }
                 }
-              }
-              if !details.episodes.isEmpty { Button("Episodes") { chooseEpisodes = true } }
-              Group {
-                let saved = library.watchlist.contains { $0.id.path == movie.id.path }
-                Button {
-                  library.toggleSaved(movie)
-                } label: {
-                  Label(
-                    saved ? "Remove from Watchlist" : "Add to Watchlist",
-                    systemImage: saved ? "bookmark.fill" : "bookmark"
-                  )
-                }
-                if let id = details.favoriteID {
+                Group {
+                  let saved = library.watchlist.contains { $0.id.path == movie.id.path }
                   Button {
-                    updatingFavorite = true
-                    Task {
-                      defer { updatingFavorite = false }
-                      do {
-                        if let favorite {
-                          try await library.favorite(id, selected: !favorite)
-                          self.favorite = !favorite
-                        } else {
-                          favorite = try await library.isFavorite(movie)
-                        }
-                      } catch { actionError = error.localizedDescription }
-                    }
+                    library.toggleSaved(movie)
                   } label: {
                     Label(
-                      favorite.map { $0 ? "Remove Favorite" : "Favorite" } ?? "Check Favorite",
-                      systemImage: favorite == true ? "heart.fill" : "heart"
+                      saved ? "Remove from Watchlist" : "Add to Watchlist",
+                      systemImage: saved ? "bookmark.fill" : "bookmark"
                     )
                   }
-                  .disabled(updatingFavorite)
+                  if let id = details.favoriteID {
+                    Button {
+                      updatingFavorite = true
+                      Task {
+                        defer { updatingFavorite = false }
+                        do {
+                          if let favorite {
+                            try await library.favorite(id, selected: !favorite)
+                            self.favorite = !favorite
+                          } else {
+                            favorite = try await library.isFavorite(movie)
+                          }
+                        } catch { actionError = error.localizedDescription }
+                      }
+                    } label: {
+                      Label(
+                        favorite.map { $0 ? "Remove Favorite" : "Favorite" } ?? "Check Favorite",
+                        systemImage: favorite == true ? "heart.fill" : "heart"
+                      )
+                    }
+                    .disabled(updatingFavorite)
+                  }
                 }
+                .labelStyle(.iconOnly)
+                .buttonBorderShape(.circle)
               }
-              .labelStyle(.iconOnly)
-              .buttonBorderShape(.circle)
+              .modifier(DetailActionGlass())
+              .buttonBorderShape(.capsule)
+              .padding(.top, 12).fixedSize()
+              if details.sources.isEmpty {
+                Text("No playable stream available.").foregroundStyle(.secondary)
+              }
+            } else {
+              ProgressView(movie.title)
             }
-            .modifier(DetailActionGlass())
-            .buttonBorderShape(.capsule)
-            .padding(.top, 12).fixedSize()
-            if details.sources.isEmpty {
-              Text("No playable stream available.").foregroundStyle(.secondary)
+          }.frame(width: proxy.size.width * 0.50, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: details?.episodes.isEmpty == false ? 0 : proxy.size.height - 32, alignment: .bottomLeading)
+            .focusSection()
+          if let details, !details.episodes.isEmpty {
+            EpisodePicker(
+              entries: details.episodes, currentSeason: details.season, currentNumber: details.number,
+              imdb: details.imdb, title: movie.title, year: details.year.isEmpty ? movie.year : details.year,
+              fallbackImage: details.backdrop ?? details.poster ?? movie.poster,
+              pickerFocus: $pickerFocus
+            ) { item in
+              if item.id != playbackPage { episode = item.id }
+              else { primaryFocus = !details.sources.isEmpty }
             }
-          } else {
-            ProgressView(movie.title)
+            .focusSection()
           }
-        }.frame(width: proxy.size.width * 0.50, alignment: .leading)
-          .frame(maxWidth: .infinity, minHeight: proxy.size.height - 32, alignment: .bottomLeading)
-          .padding(.bottom, 32)
+        }
+        .padding(.vertical, 32)
       }
     }.task(id: "\(page.absoluteString)|\(attempt)") {
       details = nil
@@ -205,6 +229,7 @@ struct DetailView: View {
       } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
     }
     .background {
+      Color.black.ignoresSafeArea()
       if let backdrop = details?.backdrop ?? details?.poster ?? movie.poster {
         GeometryReader { proxy in
           AsyncImage(url: backdrop) { image in
@@ -217,7 +242,10 @@ struct DetailView: View {
             LinearGradient(
               colors: [.black.opacity(0.94), .black.opacity(0.65), .black.opacity(0.16)],
               startPoint: .leading, endPoint: .trailing))
-        }.ignoresSafeArea()
+        }
+        .opacity(pickerFocus == nil ? 1 : 0)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: pickerFocus != nil)
+        .ignoresSafeArea()
       }
     }
     .toolbar(.hidden, for: .tabBar)
@@ -250,14 +278,6 @@ struct DetailView: View {
         }
       }
     }
-    .sheet(isPresented: $chooseEpisodes) {
-      if let details {
-        EpisodePicker(entries: details.episodes, initial: details.season ?? 1) { item in
-          chooseEpisodes = false
-          episode = item.id
-        }
-      }
-    }
     .fullScreenCover(item: $playback) { session in PlayerScreen(session: session) }
   }
   private func play() {
@@ -287,23 +307,139 @@ private struct DetailActionGlass: ViewModifier {
   }
 }
 
-struct EpisodePicker: View {
+private struct EpisodePicker: View {
   let entries: [Episode]
-  @State var initial: Int
+  let currentSeason: Int?
+  let currentNumber: Int?
+  let imdb: String
+  let title: String
+  let year: String
+  let fallbackImage: URL?
+  let pickerFocus: FocusState<EpisodePickerFocus?>.Binding
+  @State private var metadata: [Int: [Int: EpisodeMetadata]] = [:]
   let choose: (Episode) -> Void
-  private func season(_ entry: Episode) -> Int {
-    URLComponents(url: entry.id, resolvingAgainstBaseURL: false)?.queryItems?.first {
-      $0.name == "season"
-    }?.value.flatMap(Int.init) ?? 1
-  }
+  @State private var selectedSeason: Int?
+
   var body: some View {
-    VStack(spacing: 28) {
-      Picker("Season", selection: $initial) {
-        ForEach(Set(entries.map(season)).sorted(), id: \.self) { Text("Season \($0)").tag($0) }
-      }.pickerStyle(.menu)
-      List(entries.filter { season($0) == initial }) { entry in
-        Button(entry.label) { choose(entry) }
+    let seasons = Set(entries.map(\.season)).sorted()
+    let activeSeason = selectedSeason ?? currentSeason.flatMap { seasons.contains($0) ? $0 : nil }
+      ?? seasons.first
+    let episodes = entries.filter { $0.season == activeSeason }.sorted {
+      $0.number.localizedStandardCompare($1.number) == .orderedAscending
+    }
+    let current = episodes.first {
+      $0.season == currentSeason && currentNumber != nil && Int($0.number) == currentNumber
+    }
+
+    VStack(alignment: .leading, spacing: 28) {
+      if let activeSeason {
+        Picker("Season", selection: Binding(
+          get: { activeSeason }, set: { selectedSeason = $0 }
+        )) {
+          ForEach(seasons, id: \.self) { Text("Season \($0)").tag($0) }
+        }
+        .pickerStyle(.menu)
+        .focused(pickerFocus, equals: .season)
       }
-    }.padding(50)
+      LazyVGrid(
+        columns: Array(repeating: GridItem(.flexible(), spacing: 40, alignment: .top), count: 3),
+        spacing: 40
+      ) {
+        ForEach(episodes) { entry in
+          let info = Int(entry.number).flatMap { metadata[entry.season]?[$0] }
+          Button {
+            choose(entry)
+          } label: {
+            VStack(alignment: .leading, spacing: 0) {
+              Artwork(url: entry.thumbnail ?? info?.image ?? fallbackImage, ratio: 16 / 9)
+              VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                  Text("Episode \(entry.number)").font(.headline)
+                  Spacer()
+                  if entry.id == current?.id { Image(systemName: "checkmark") }
+                }
+                if !entry.title.isEmpty && entry.title.caseInsensitiveCompare("Episode \(entry.number)") != .orderedSame {
+                  Text(entry.title).font(.caption).lineLimit(1)
+                }
+                if let summary = info?.summary {
+                  Text(summary).font(.caption).lineLimit(3, reservesSpace: true)
+                }
+              }
+              .padding(20)
+            }
+            .background(.regularMaterial)
+          }
+          .buttonStyle(.card)
+          .focused(pickerFocus, equals: .episode(entry.id))
+          .accessibilityAddTraits(entry.id == current?.id ? .isSelected : [])
+        }
+      }
+      if !metadata.isEmpty {
+        Text("Episode information from TVmaze").font(.caption2).foregroundStyle(.secondary)
+      }
+    }
+    .task(id: [imdb, title, year]) {
+      metadata = [:]
+      if let result = try? await episodeMetadata(imdb: imdb, title: title, year: year, seasons: Set(seasons)),
+        !Task.isCancelled { metadata = result }
+    }
   }
+}
+
+private struct EpisodeMetadata {
+  let image: URL?
+  let summary: String?
+}
+
+private func episodeMetadata(imdb: String, title: String, year: String, seasons: Set<Int>) async throws
+  -> [Int: [Int: EpisodeMetadata]]
+{
+  struct Show: Decodable { let id: Int; let name: String; let premiered: String? }
+  struct SearchResult: Decodable { let show: Show }
+  struct Record: Decodable {
+    struct Image: Decodable { let medium: URL? }
+    let season: Int
+    let number: Int?
+    let image: Image?
+    let summary: String?
+  }
+
+  func fetch<T: Decodable>(_ url: URL, as type: T.Type) async throws -> T {
+    let (data, response) = try await URLSession.shared.data(from: url)
+    guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+    return try JSONDecoder().decode(type, from: data)
+  }
+
+  let api = URL(string: "https://api.tvmaze.com")!
+  let candidates: [Show]
+  if !imdb.isEmpty {
+    let lookup = api.appending(path: "lookup/shows").appending(queryItems: [.init(name: "imdb", value: imdb)])
+    candidates = [try await fetch(lookup, as: Show.self)]
+  } else {
+    guard !year.isEmpty else { return [:] }
+    let search = api.appending(path: "search/shows").appending(queryItems: [.init(name: "q", value: title)])
+    let matches = try await fetch(search, as: [SearchResult].self).map(\.show).filter {
+      $0.name.caseInsensitiveCompare(title) == .orderedSame && $0.premiered?.prefix(4) == Substring(year)
+    }
+    candidates = matches
+  }
+  var episodes: [Record] = []
+  for show in candidates {
+    let records = try await fetch(api.appending(path: "shows/\(show.id)/episodes"), as: [Record].self)
+    if candidates.count > 1 && !seasons.subtracting([0]).isSubset(of: Set(records.map(\.season))) { continue }
+    guard episodes.isEmpty else { return [:] }
+    episodes = records
+  }
+  var metadata: [Int: [Int: EpisodeMetadata]] = [:]
+  for episode in episodes {
+    guard let number = episode.number else { continue }
+    let summary = episode.summary.flatMap { markup -> String? in
+      guard let html = try? HTML(Data(markup.utf8)) else { return nil }
+      defer { xmlFreeDoc(html.document) }
+      let text = html.nodes("//body//text()").map { html.value($0) }.filter { !$0.isEmpty }.joined(separator: " ")
+      return text.isEmpty ? nil : text
+    }
+    metadata[episode.season, default: [:]][number] = EpisodeMetadata(image: episode.image?.medium, summary: summary)
+  }
+  return metadata
 }
