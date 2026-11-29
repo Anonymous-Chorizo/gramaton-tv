@@ -1,0 +1,21 @@
+name: GramatonTV
+options:
+  deploymentTarget:
+    tvOS: "17.0"
+targets:
+  GramatonTV:
+    type: application
+    platform: tvOS
+    sources: [Gramaton]
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: Brand
+        MARKETING_VERSION: "0.52"
+        CURRENT_PROJECT_VERSION: 1
+        PRODUCT_BUNDLE_IDENTIFIER: io.gramaton.tv.personal
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Gramaton
+        SWIFT_OBJC_BRIDGING_HEADER: Gramaton/HTML.h
+        HEADER_SEARCH_PATHS: "$(SDKROOT)/usr/include/libxml2"
+        OTHER_LDFLAGS: -lxml2
+        SWIFT_VERSION: "5.0"

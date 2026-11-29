@@ -1,0 +1,335 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0281F3A9E220F6C5E991A77A /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A73FF1BC91BE2EBE78953FE /* App.swift */; };
+		275F7EE1EA23C624064DF6D5 /* TVBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = B119A873DEC82ABC144C7A00 /* TVBrowser.swift */; };
+		31C6588D21DFE03234FC5527 /* Captions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D383CE3018A3616BDBC89C8F /* Captions.swift */; };
+		710DB5B7EAC60946EC368954 /* Playback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BB4E9DF231C2CAC27C5934E /* Playback.swift */; };
+		7496D79E38B8906A36172D5F /* Browse.swift in Sources */ = {isa = PBXBuildFile; fileRef = F153C837B34FCEFB1068729B /* Browse.swift */; };
+		C469132FCDD598B2B3E01820 /* Catalogue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E75B3B626955073D8D84C3E /* Catalogue.swift */; };
+		D57E9C1631DDFA0BECE6EE57 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CE0E3FC4B1D74F2F2FA1C5 /* Library.swift */; };
+		E85BE5BD9B90B1CF04AC21A4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FA9844FF8A2360F03974E1CB /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		22CE0E3FC4B1D74F2F2FA1C5 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		4E75B3B626955073D8D84C3E /* Catalogue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalogue.swift; sourceTree = "<group>"; };
+		7436D5CB849D500A31798F3A /* GramatonTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GramatonTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8A73FF1BC91BE2EBE78953FE /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		8BB4E9DF231C2CAC27C5934E /* Playback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playback.swift; sourceTree = "<group>"; };
+		8D78CFAE32A80F985CE765BA /* HTML.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HTML.h; sourceTree = "<group>"; };
+		B119A873DEC82ABC144C7A00 /* TVBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVBrowser.swift; sourceTree = "<group>"; };
+		D383CE3018A3616BDBC89C8F /* Captions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Captions.swift; sourceTree = "<group>"; };
+		F153C837B34FCEFB1068729B /* Browse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Browse.swift; sourceTree = "<group>"; };
+		FA9844FF8A2360F03974E1CB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0F51952F1542605868A8709D = {
+			isa = PBXGroup;
+			children = (
+				89DCF3465F362680689D8679 /* Gramaton */,
+				60E1AEF5F321ECCBB74C2134 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		60E1AEF5F321ECCBB74C2134 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7436D5CB849D500A31798F3A /* GramatonTV.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		89DCF3465F362680689D8679 /* Gramaton */ = {
+			isa = PBXGroup;
+			children = (
+				8A73FF1BC91BE2EBE78953FE /* App.swift */,
+				FA9844FF8A2360F03974E1CB /* Assets.xcassets */,
+				F153C837B34FCEFB1068729B /* Browse.swift */,
+				D383CE3018A3616BDBC89C8F /* Captions.swift */,
+				4E75B3B626955073D8D84C3E /* Catalogue.swift */,
+				8D78CFAE32A80F985CE765BA /* HTML.h */,
+				22CE0E3FC4B1D74F2F2FA1C5 /* Library.swift */,
+				8BB4E9DF231C2CAC27C5934E /* Playback.swift */,
+				B119A873DEC82ABC144C7A00 /* TVBrowser.swift */,
+			);
+			path = Gramaton;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A35328216B1078DD99500B2C /* GramatonTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C4AB9D12F8C3C60BD35ACD74 /* Build configuration list for PBXNativeTarget "GramatonTV" */;
+			buildPhases = (
+				D3CAA53E83B07BE8FC21377C /* Sources */,
+				B3F83DC8B6F3DE074961EF09 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GramatonTV;
+			packageProductDependencies = (
+			);
+			productName = GramatonTV;
+			productReference = 7436D5CB849D500A31798F3A /* GramatonTV.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F2BBBB3A8050CFEA009E151C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 78EEBE5A7BB2A64BBE52FA89 /* Build configuration list for PBXProject "GramatonTV" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 0F51952F1542605868A8709D;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 60E1AEF5F321ECCBB74C2134 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A35328216B1078DD99500B2C /* GramatonTV */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B3F83DC8B6F3DE074961EF09 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E85BE5BD9B90B1CF04AC21A4 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D3CAA53E83B07BE8FC21377C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0281F3A9E220F6C5E991A77A /* App.swift in Sources */,
+				7496D79E38B8906A36172D5F /* Browse.swift in Sources */,
+				31C6588D21DFE03234FC5527 /* Captions.swift in Sources */,
+				C469132FCDD598B2B3E01820 /* Catalogue.swift in Sources */,
+				D57E9C1631DDFA0BECE6EE57 /* Library.swift in Sources */,
+				710DB5B7EAC60946EC368954 /* Playback.swift in Sources */,
+				275F7EE1EA23C624064DF6D5 /* TVBrowser.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		236A6EC0EB3451E4E30190F7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = Brand;
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SDKROOT)/usr/include/libxml2";
+				INFOPLIST_KEY_CFBundleDisplayName = Gramaton;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.52;
+				OTHER_LDFLAGS = "-lxml2";
+				PRODUCT_BUNDLE_IDENTIFIER = io.gramaton.tv.personal;
+				SDKROOT = appletvos;
+				SWIFT_OBJC_BRIDGING_HEADER = Gramaton/HTML.h;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
+		};
+		59EECD0C7E0591FE3014E5DD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = Brand;
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SDKROOT)/usr/include/libxml2";
+				INFOPLIST_KEY_CFBundleDisplayName = Gramaton;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.52;
+				OTHER_LDFLAGS = "-lxml2";
+				PRODUCT_BUNDLE_IDENTIFIER = io.gramaton.tv.personal;
+				SDKROOT = appletvos;
+				SWIFT_OBJC_BRIDGING_HEADER = Gramaton/HTML.h;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+		DDA4952460E14A00CF482DC2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
+		E01EDE38CDD4DF79E597BB99 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		78EEBE5A7BB2A64BBE52FA89 /* Build configuration list for PBXProject "GramatonTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E01EDE38CDD4DF79E597BB99 /* Debug */,
+				DDA4952460E14A00CF482DC2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C4AB9D12F8C3C60BD35ACD74 /* Build configuration list for PBXNativeTarget "GramatonTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				59EECD0C7E0591FE3014E5DD /* Debug */,
+				236A6EC0EB3451E4E30190F7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F2BBBB3A8050CFEA009E151C /* Project object */;
+}

@@ -2,3 +2,8 @@
 local.properties
 **/build/
 *.jks
+
+# Local Xcode state
+xcuserdata/
+DerivedData/
+*.xcuserstate
