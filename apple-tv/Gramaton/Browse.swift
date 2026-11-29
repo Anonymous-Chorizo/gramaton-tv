@@ -6,12 +6,11 @@ struct BrowseRoute: Hashable {
   let url: URL
 }
 
-struct Catalogue<Header: View>: View {
+struct Catalogue: View {
   @EnvironmentObject var library: Library
   let title: String
   let path: String
   var target: URL?
-  @ViewBuilder var header: () -> Header
   @State private var list: Listing?
   @State private var items: [Movie] = []
   @State private var filter = CatalogueFilter()
@@ -24,7 +23,6 @@ struct Catalogue<Header: View>: View {
   @State private var busy = false
   @State private var moreAttempt = 0
   @State private var focusFirst = true
-  @FocusState private var searchFocused: Bool
   @FocusState private var focused: Movie?
   private var isSearch: Bool { path == "search" }
   private var isHome: Bool { path.isEmpty && target == nil }
@@ -37,29 +35,24 @@ struct Catalogue<Header: View>: View {
   }
   private var key: LoadKey { .init(filter: filter, attempt: attempt, revision: revision) }
   var body: some View {
+    if isSearch {
+      listings
+        .searchable(text: $draft, prompt: "Search movies and TV shows")
+        .onSubmit(of: .search) { filter.query = draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .task(id: draft) {
+          if !draft.isEmpty {
+            do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
+          }
+          filter.query = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+    } else {
+      listings
+    }
+  }
+
+  private var listings: some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 30) {
-        header()
-        if isSearch {
-          HStack {
-            TextField("Search movies and TV shows", text: $draft)
-              .focused($searchFocused)
-              .onAppear {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { searchFocused = true }
-              }
-              .submitLabel(.search).onSubmit {
-                filter.query = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-              }
-              .onChange(of: draft) { _, new in if new.isEmpty { filter.query = "" } }
-              .task(id: draft) {
-                try? await Task.sleep(for: .milliseconds(450))
-                if !Task.isCancelled {
-                  filter.query = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-                }
-              }
-
-          }
-        }
         if isSearch && !suggestions.isEmpty {
           Text("Suggestions").font(.headline)
           ScrollView(.horizontal) {
@@ -218,19 +211,14 @@ struct Catalogue<Header: View>: View {
     NavigationLink(value: movie) {
       Artwork(url: movie.poster, ratio: wide ? 16 / 9 : 2 / 3)
         .overlay(alignment: .bottomLeading) {
-          if wide || movie.poster == nil || focused == movie {
+          if wide {
             LinearGradient(
               colors: [.clear, .black.opacity(0.90)], startPoint: .top, endPoint: .bottom
             )
-            .frame(height: wide ? 112 : 100)
+            .frame(height: 112)
             .overlay(alignment: .bottomLeading) {
               Text(movie.title).font(.headline).foregroundStyle(.white).lineLimit(2).padding(16)
             }
-          }
-        }
-        .overlay {
-          if focused == movie {
-            RoundedRectangle(cornerRadius: 15).strokeBorder(.white, lineWidth: 3)
           }
         }
         .accessibilityLabel(movie.title)

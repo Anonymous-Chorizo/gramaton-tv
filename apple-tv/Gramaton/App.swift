@@ -106,6 +106,7 @@ struct DetailView: View {
           if !error.isEmpty {
             Text(error)
             Button("Retry") { attempt += 1 }
+              .modifier(DetailActionGlass())
           } else if let details {
             let metadata = [
               details.rating.isEmpty ? "" : "★ " + details.rating,
@@ -121,7 +122,7 @@ struct DetailView: View {
             if let season = details.season, let episode = details.number {
               Text("Season \(season) · Episode \(episode)").font(.headline)
             }
-            HStack(spacing: 18) {
+            HStack(spacing: 8) {
               if !details.sources.isEmpty {
                 Button {
                   play()
@@ -132,7 +133,9 @@ struct DetailView: View {
                       ? "Resume at "
                         + Duration.seconds(Int(time)).formatted(.time(pattern: .hourMinuteSecond))
                       : "Play")
-                }.focused($primaryFocus)
+                }
+                .modifier(DetailActionGlass(prominent: true))
+                .focused($primaryFocus)
               }
               if let trailer = details.trailer {
                 Button("Trailer") {
@@ -144,38 +147,45 @@ struct DetailView: View {
                 }
               }
               if !details.episodes.isEmpty { Button("Episodes") { chooseEpisodes = true } }
-              let saved = library.watchlist.contains { $0.id.path == movie.id.path }
-              Button {
-                library.toggleSaved(movie)
-              } label: {
-                Label(
-                  saved ? "Remove from Watchlist" : "Add to Watchlist",
-                  systemImage: saved ? "bookmark.fill" : "bookmark"
-                ).labelStyle(.iconOnly)
-              }
-              if let id = details.favoriteID {
+              Group {
+                let saved = library.watchlist.contains { $0.id.path == movie.id.path }
                 Button {
-                  updatingFavorite = true
-                  Task {
-                    defer { updatingFavorite = false }
-                    do {
-                      if let favorite {
-                        try await library.favorite(id, selected: !favorite)
-                        self.favorite = !favorite
-                      } else {
-                        favorite = try await library.isFavorite(movie)
-                      }
-                    } catch { actionError = error.localizedDescription }
-                  }
+                  library.toggleSaved(movie)
                 } label: {
                   Label(
-                    favorite.map { $0 ? "Remove Favorite" : "Favorite" } ?? "Check Favorite",
-                    systemImage: favorite == true ? "heart.fill" : "heart"
-                  ).labelStyle(.iconOnly)
+                    saved ? "Remove from Watchlist" : "Add to Watchlist",
+                    systemImage: saved ? "bookmark.fill" : "bookmark"
+                  )
                 }
-                .disabled(updatingFavorite)
+                if let id = details.favoriteID {
+                  Button {
+                    updatingFavorite = true
+                    Task {
+                      defer { updatingFavorite = false }
+                      do {
+                        if let favorite {
+                          try await library.favorite(id, selected: !favorite)
+                          self.favorite = !favorite
+                        } else {
+                          favorite = try await library.isFavorite(movie)
+                        }
+                      } catch { actionError = error.localizedDescription }
+                    }
+                  } label: {
+                    Label(
+                      favorite.map { $0 ? "Remove Favorite" : "Favorite" } ?? "Check Favorite",
+                      systemImage: favorite == true ? "heart.fill" : "heart"
+                    )
+                  }
+                  .disabled(updatingFavorite)
+                }
               }
-            }.padding(.top, 12).fixedSize()
+              .labelStyle(.iconOnly)
+              .buttonBorderShape(.circle)
+            }
+            .modifier(DetailActionGlass())
+            .buttonBorderShape(.capsule)
+            .padding(.top, 12).fixedSize()
             if details.sources.isEmpty {
               Text("No playable stream available.").foregroundStyle(.secondary)
             }
@@ -257,6 +267,23 @@ struct DetailView: View {
       imdb: details.imdb, episode: playbackPage, season: details.season, number: details.number)
     playback = PlaybackSession(
       sources: details.sources, title: movie.title, key: resumeKey, lookup: lookup)
+  }
+}
+
+private struct DetailActionGlass: ViewModifier {
+  var prominent = false
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(tvOS 26.0, *) {
+      if prominent {
+        content.buttonStyle(.glassProminent)
+      } else {
+        content.buttonStyle(.glass)
+      }
+    } else {
+      content
+    }
   }
 }
 
