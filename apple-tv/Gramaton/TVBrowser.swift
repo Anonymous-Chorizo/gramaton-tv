@@ -51,12 +51,14 @@ struct TVBrowser: View {
         default: Catalogue(title: item.rawValue, path: item.path)
         }
       }
-      .navigationDestination(for: Movie.self) { DetailView(movie: $0) }
+      .buttonBorderShape(.capsule)
+      .navigationDestination(for: Movie.self) { DetailView(movie: $0).buttonBorderShape(.capsule) }
       .navigationDestination(for: BrowseRoute.self) { route in
         Catalogue(
           title: route.title,
           path: route.url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")),
           target: route.url)
+          .buttonBorderShape(.capsule)
       }
     }
   }

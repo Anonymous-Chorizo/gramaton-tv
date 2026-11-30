@@ -10,12 +10,11 @@ struct Catalogue: View {
   @EnvironmentObject var library: Library
   let title: String
   let path: String
-  var target: URL?
+  let target: URL?
   @State private var list: Listing?
   @State private var items: [Movie] = []
-  @State private var filter = CatalogueFilter()
+  @State private var filter: CatalogueFilter
   @State private var draft = ""
-  @State private var suggestions: [Movie] = []
   @State private var attempt = 0
   @State private var page = 1
   @State private var moreError = ""
@@ -24,6 +23,14 @@ struct Catalogue: View {
   @State private var moreAttempt = 0
   @State private var focusFirst = true
   @FocusState private var focused: Movie?
+  init(title: String, path: String, target: URL? = nil) {
+    self.title = title
+    self.path = path
+    self.target = target
+    let popularByDefault = target == nil && (path == "movies" || path == "series")
+    _filter = State(initialValue: CatalogueFilter(sort: popularByDefault ? "Popular" : ""))
+  }
+
   private var isSearch: Bool { path == "search" }
   private var isHome: Bool { path.isEmpty && target == nil }
   private var url: URL { target ?? Library.origin.appendingPathComponent(isSearch ? "" : path) }
@@ -53,14 +60,6 @@ struct Catalogue: View {
   private var listings: some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 30) {
-        if isSearch && !suggestions.isEmpty {
-          Text("Suggestions").font(.headline)
-          ScrollView(.horizontal) {
-            LazyHStack(spacing: 30) {
-              ForEach(suggestions) { movie in card(movie).frame(width: 180) }
-            }.padding(16)
-          }.scrollClipDisabled().focusSection()
-        }
         if !isHome {
           HStack(spacing: TVSpacing.betweenButtons) {
             if !isSearch {
@@ -84,7 +83,7 @@ struct Catalogue: View {
             if !genres.isEmpty {
               Picker("Genre", selection: $filter.genre) {
                 Text("All genres").tag("")
-                ForEach(genres, id: \.self) { Text($0).tag($0) }
+                ForEach(genres, id: \.self) { Text($0.genreDisplayName).tag($0) }
               }
             }
           }.pickerStyle(.menu)
@@ -142,18 +141,6 @@ struct Catalogue: View {
       }.padding(28)
     }
     .navigationTitle("")
-    .task(id: draft) {
-      suggestions = []
-      guard isSearch, draft.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 else {
-        return
-      }
-      do {
-        try await Task.sleep(for: .milliseconds(300))
-        let result = try await library.suggestions(draft)
-        try Task.checkCancellation()
-        suggestions = result
-      } catch {}
-    }
     .task(id: key) {
       let current = key
       list = nil
@@ -222,7 +209,7 @@ struct Catalogue: View {
           }
         }
         .accessibilityLabel(movie.title)
-    }.buttonStyle(.card).accessibilityLabel(movie.title).accessibilityIdentifier(
+    }.buttonBorderShape(.roundedRectangle).buttonStyle(.card).accessibilityLabel(movie.title).accessibilityIdentifier(
       "title" + movie.id.path
     ).focused($focused, equals: movie)
       .onAppear {

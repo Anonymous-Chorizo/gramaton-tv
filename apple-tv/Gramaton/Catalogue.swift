@@ -1,6 +1,13 @@
 import Foundation
 
 extension String {
+  var genreDisplayName: String {
+    split(separator: ",").map { genre in
+      let name = genre.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+      return name.prefix(1).uppercased() + name.dropFirst()
+    }.joined(separator: ", ")
+  }
+
   func match(_ expression: String) -> String? {
     guard let regex = try? NSRegularExpression(pattern: expression),
       let match = regex.firstMatch(in: self, range: NSRange(startIndex..., in: self)),
@@ -206,35 +213,6 @@ extension Library {
       page = next
       try Task.checkCancellation()
       list = try await listing(url, filter: .init(), page: page, previous: list)
-    }
-  }
-}
-
-extension Library {
-  func suggestions(_ query: String) async throws -> [Movie] {
-    struct Suggestion: Decodable {
-      let title: String
-      let link: String
-      let poster: String?
-    }
-    var parts = URLComponents(
-      url: Self.origin.appendingPathComponent("search/auto"), resolvingAgainstBaseURL: false)!
-    parts.queryItems = [.init(name: "c", value: "no"), .init(name: "q", value: query)]
-    var request = URLRequest(url: parts.url!)
-    request.setValue("XMLHttpRequest", forHTTPHeaderField: "X-Requested-With")
-    let (data, response) = try await session.data(for: request)
-    guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-      return []
-    }
-    var seen = Set<URL>()
-    return try JSONDecoder().decode([Suggestion].self, from: data).prefix(8).compactMap { item in
-      guard let id = siteURL(item.link, from: Self.origin),
-        id.path.range(of: #"^/(movies|series)/\d"#, options: .regularExpression) != nil,
-        seen.insert(id).inserted
-      else { return nil }
-      return Movie(
-        id: id, title: item.title,
-        poster: item.poster.flatMap { URL(string: $0, relativeTo: Self.origin)?.absoluteURL })
     }
   }
 }

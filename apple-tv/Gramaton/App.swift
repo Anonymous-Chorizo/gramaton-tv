@@ -22,7 +22,7 @@ struct Root: View {
       } else if library.signedIn {
         TVBrowser()
       } else {
-        SignIn()
+        SignIn().buttonBorderShape(.capsule)
       }
     }.preferredColorScheme(.dark).task {
       try? await library.authenticate()
@@ -122,7 +122,7 @@ struct DetailView: View {
               let metadata = [
                 details.rating.isEmpty ? "" : "★ " + details.rating,
                 details.year.isEmpty ? movie.year : details.year, details.runtime,
-                details.genre.isEmpty ? movie.genre : details.genre,
+                (details.genre.isEmpty ? movie.genre : details.genre).genreDisplayName,
               ].filter { !$0.isEmpty }.joined(separator: " · ")
               if !metadata.isEmpty { Text(metadata).font(.caption).foregroundStyle(.secondary) }
               if !details.cast.isEmpty {
@@ -191,10 +191,8 @@ struct DetailView: View {
                   }
                 }
                 .labelStyle(.iconOnly)
-                .buttonBorderShape(.circle)
               }
               .modifier(DetailActionGlass())
-              .buttonBorderShape(.capsule)
               .padding(.top, 12).fixedSize()
               if details.sources.isEmpty {
                 Text("No playable stream available.").foregroundStyle(.secondary)
@@ -369,6 +367,7 @@ private struct EpisodePicker: View {
             }
             .background(.regularMaterial)
           }
+          .buttonBorderShape(.roundedRectangle)
           .buttonStyle(.card)
           .focused(pickerFocus, equals: .episode(entry.id))
           .accessibilityAddTraits(entry.id == current?.id ? .isSelected : [])
